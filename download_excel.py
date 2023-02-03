@@ -1,0 +1,132 @@
+#!/usr/bin/env python
+# -*- coding: utf-8 -*-
+
+import os
+import re
+import sys
+import json
+import time
+import requests
+import pandas as pd
+from bs4 import BeautifulSoup
+
+
+def godomall_url(url):
+
+	session = requests.Session()
+
+	file_exists = os.path.exists('godomall_credentials.json')
+	if file_exists:
+		with open('godomall_credentials.json', 'r') as json_input:
+			cookies = json.load(json_input)
+			session.cookies.update(cookies)
+
+	retry_count = 0
+	check_flag = False
+	while True:
+
+		if retry_count > 3:
+			return '<01>'
+
+		try:
+			response = session.get(url)
+
+			if 'location.replace(\'../login/login.php\')' in response.text:
+
+				form_data = {'returnUrl': '', 'close': '', 'm_id': 'kevin@bringko.com', 'password': 'Vita.brevi5b', 'save_login_status': 'y'}
+				response = session.post('https://bringko.com/shop/member/login_ok.php', data=form_data)
+
+				with open('godomall_credentials.json', 'w') as json_output:
+					json.dump(session.cookies.get_dict(), json_output)
+			else:
+				return response
+
+		except:
+			time.sleep(10)
+
+		retry_count += 1
+
+
+def main_proc(mall, filepath, event_keyword, scope):
+
+	# GET ORDER EXCEL
+	df1 = pd.read_html(godomall_url('https://bringko.com/shop/admin/order/bringko_excel_ord.php?site={}&date_src=&promo_chk=N'.format(mall.lower())).content, header=0)[-1]
+	df1['구분'] = '일반'
+	df2 = pd.read_html(godomall_url('https://bringko.com/shop/admin/order/bringko_excel_ord.php?site={}&date_src=&promo_chk=Y'.format(mall.lower())).content, header=0)[-1]
+	df2['구분'] = '이벤트'
+	df = pd.concat([df1, df2]).reset_index(drop=True)
+	
+	df['상품 메모'] = ''
+	df['관리자 메모'] = ''
+	df[event_keyword] = ''
+	df['ALLOW_RPA'] = ''
+
+	html_cache = {}
+
+	for index, row in df.iterrows():
+
+		print(row)
+		order_id = row['주문번호']
+		product_no = row['주문번호 Sub']
+
+		response = None
+		if order_id in html_cache.keys():
+			response = html_cache[order_id]
+		else:
+			url = 'https://bringko.com/shop/admin/order/bringko_order_view.php?type=edit_val_adm&BCode={}&Gsno1=2'.format(order_id)
+			response = godomall_url(url)
+			html_cache[order_id] = response
+
+		soup = BeautifulSoup(response.content, 'html.parser')
+
+		allow_rpa = False
+		prdt_memo = soup.find_all('td', string='상품 메모')[product_no-1].parent.find_all('td')[1].text.strip()
+		admin_memo = soup.find_all('td', string='관리자 메모')[product_no].parent.find_all('td')[1].text.strip()
+
+		prdt_memo_check = False
+		if len(prdt_memo) > 0:
+			prdt_memo_check = True
+			df.loc()[index, '상품 메모'] = 'O'
+
+		admin_memo_check = False
+		if len(admin_memo) > 0:
+			admin_memo_check = True
+			df.loc()[index, '관리자 메모'] = 'O'
+
+			if 'last' in scope.lower():
+				admin_memo = admin_memo.split('\n')[-1].strip()
+			elif 'first' in scope.lower():
+				admin_memo = admin_memo.split('\n')[0].strip()
+
+		if len(event_keyword.strip()) > 0:
+			if event_keyword in admin_memo:
+				admin_memo_check = False
+				df.loc()[index, event_keyword] = 'O'
+
+		if '[ALLOW_RPA]' in admin_memo:
+			allow_rpa = True
+			df.loc()[index, 'ALLOW_RPA'] = 'O'
+
+		if allow_rpa is True:
+			df.loc()[index, '메모유무'] = 'A'
+
+		else:
+			if admin_memo_check is True or prdt_memo_check is True:
+				df.loc()[index, '메모유무'] = 'Y'
+
+	# Save Order DataFrame to Excel
+	filename = os.path.basename(filepath)
+	sheetname = filename.split('.')[0]
+
+	df.to_excel(filepath, sheet_name=sheetname, index=False)
+	return '<00>'
+
+
+if __name__ == '__main__':
+	
+	try:
+		result = main_proc(sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4])
+		print(result)
+	except Exception as e:
+		print(e)
+		print('<02>')
