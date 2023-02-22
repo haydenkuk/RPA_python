@@ -2,6 +2,7 @@ import requests
 from bs4 import BeautifulSoup
 import sys
 import re
+import traceback
 # get cardconf(승인번호), cardno(카드번호), lineid(몰주문번호), vat(부가세), vatCode(과세형), subTotal(소계)
 def get_receipt_details(url):
     req = requests.get(url=url)
@@ -12,8 +13,12 @@ def get_receipt_details(url):
     li_details_receipt = ul_card.find_all('li')
     output = ''
     cardconf = re.findall(r'[0-9]+', li_details_receipt[0].text)[0].strip()
-    cardno = li_details_receipt[2].text.replace('카드번호', '').strip()
-    lineid = li_details_receipt[9].text.split('PD')[1]
+    print(f'cardconf:{cardconf}')
+    cardno = li_details_receipt[1].text
+    cardno = cardno.replace('카드번호(유효기간)', '')
+    cardno = cardno.replace('(**/**)', '')
+    print(f'cardno:{cardno}')
+    lineid = li_details_receipt[5].text.split('PD')[1]
 
     
     ul_paid = all_ul[3]
@@ -43,4 +48,4 @@ if __name__ =="__main__":
         r = get_receipt_details(sys.argv[1])
         print(f'<{r}')
     except Exception as e:
-        print(f'<{e}')
+        print(f'<{traceback.format_exc()}')
