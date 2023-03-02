@@ -22,7 +22,7 @@ def select_mode():
     main.protocol('WM')
     main.mainloop()
 
-    return f'<{str_var.get()}'
+    return f'< {str_var.get()}'
     
 def action_button_press(main:tk.Tk):
     main.destroy()
