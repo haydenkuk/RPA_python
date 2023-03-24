@@ -46,6 +46,36 @@ def godomall_url(url):
 
 		retry_count += 1
 
+def test_row(order_num, product_no, scope):
+	url = 'https://bringko.com/shop/admin/order/bringko_order_view.php?type=edit_val_adm&BCode={}&Gsno1=2'.format(order_num)
+	response = godomall_url(url)
+	soup = BeautifulSoup(response.content, 'html.parser')
+	allow_rpa = False
+	prdt_memo = soup.find_all('td', string='상품 메모')[product_no-1].parent.find_all('td')[1].text.strip()
+	admin_memo = soup.find_all('td', string='관리자 메모')[product_no].parent.find_all('td')[1].text.strip()
+
+	prdt_memo_check = False
+	if len(prdt_memo) > 0:
+		prdt_memo_check = True
+
+	admin_memo_check = False
+	if len(admin_memo) > 0:
+		admin_memo_check = True
+		print(f'admin_memo:{admin_memo}')
+		if 'last' in scope.lower():
+			admin_memo = admin_memo.split('\n')[-1].strip()
+		elif 'first' in scope.lower():
+			admin_memo = admin_memo.split('\n')[0].strip()
+
+	if 'ALLOW_RPA' in admin_memo:
+		allow_rpa = True
+		print(admin_memo)
+
+	print(f'pfdt_memo_check:{prdt_memo_check}')
+	print(f'admin_memo_check:{admin_memo_check}')
+	print(f'admin_memo:{admin_memo}')
+	print(f'allow_rpa:{allow_rpa}')
+
 
 def main_proc(mall, filepath, event_keyword, scope):
 
@@ -64,8 +94,6 @@ def main_proc(mall, filepath, event_keyword, scope):
 	html_cache = {}
 
 	for index, row in df.iterrows():
-
-		print(row)
 		order_id = row['주문번호']
 		product_no = row['주문번호 Sub']
 
@@ -92,7 +120,7 @@ def main_proc(mall, filepath, event_keyword, scope):
 		if len(admin_memo) > 0:
 			admin_memo_check = True
 			df.loc()[index, '관리자 메모'] = 'O'
-
+			print(f'admin_memo:{admin_memo}')
 			if 'last' in scope.lower():
 				admin_memo = admin_memo.split('\n')[-1].strip()
 			elif 'first' in scope.lower():
@@ -103,16 +131,19 @@ def main_proc(mall, filepath, event_keyword, scope):
 				admin_memo_check = False
 				df.loc()[index, event_keyword] = 'O'
 
-		if '[ALLOW_RPA]' in admin_memo:
+		if 'ALLOW_RPA' in admin_memo:
 			allow_rpa = True
 			df.loc()[index, 'ALLOW_RPA'] = 'O'
+			print(admin_memo)
+			break
 
 		if allow_rpa is True:
-			df.loc()[index, '메모유무'] = 'A'
+			df.loc()[index, '메모유무'] = ''
 
 		else:
 			if admin_memo_check is True or prdt_memo_check is True:
 				df.loc()[index, '메모유무'] = 'Y'
+		print(row)
 
 	# Save Order DataFrame to Excel
 	filename = os.path.basename(filepath)
@@ -123,6 +154,8 @@ def main_proc(mall, filepath, event_keyword, scope):
 
 
 if __name__ == '__main__':
+
+	# test_row('1679389981391', 2, 'LAST')
 	
 	try:
 		result = main_proc(sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4])
