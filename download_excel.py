@@ -80,7 +80,7 @@ def test_row(order_num, product_no, scope):
 	print(f'allow_rpa:{allow_rpa}')
 
 def multi_main_proc(mall, filepath, event_keyword, scope):
-	list_new_cols = ['상품 메모', '관리자 메모', str(event_keyword), 'ALLOW']
+	list_new_cols = ['상품 메모', '관리자 메모', str(event_keyword), 'ALLOW_RPA']
 	html_cache = {}
 	cpu_count = mp.cpu_count()
 	df1 = pd.read_html(godomall_url('https://bringko.com/shop/admin/order/bringko_excel_ord.php?site={}&date_src=&promo_chk=N'.format(mall.lower())).content, header=0)[-1]
