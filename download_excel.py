@@ -78,15 +78,17 @@ def test_row(order_num, product_no, scope):
 	print(f'admin_memo:{admin_memo}')
 	print(f'allow_rpa:{allow_rpa}')
 
-def multi_main_proc(mall, filepath, event_keyword, scope):
+def multi_main_proc(mall, filepath, order_type, event_keyword, scope):
 	list_new_cols = ['상품 메모', '관리자 메모', str(event_keyword), 'ALLOW_RPA']
 	html_cache = {}
 	cpu_count = mp.cpu_count()
-	df1 = pd.read_html(godomall_url('https://bringko.com/shop/admin/order/bringko_excel_ord.php?site={}&date_src=&promo_chk=N'.format(mall.lower())).content, header=0)[-1]
-	df1['구분'] = '일반'
-	df2 = pd.read_html(godomall_url('https://bringko.com/shop/admin/order/bringko_excel_ord.php?site={}&date_src=&promo_chk=Y'.format(mall.lower())).content, header=0)[-1]
-	df2['구분'] = '이벤트'
-	df = pd.concat([df1, df2]).reset_index(drop=True)
+	if order_type.lower() == 'normal':
+		df = pd.read_html(godomall_url('https://bringko.com/shop/admin/order/bringko_excel_ord.php?site={}&date_src=&promo_chk=N'.format(mall.lower())).content, header=0)[-1]
+		df['구분'] = '일반'
+	else:
+		df = pd.read_html(godomall_url('https://bringko.com/shop/admin/order/bringko_excel_ord.php?site={}&date_src=&promo_chk=Y'.format(mall.lower())).content, header=0)[-1]
+		df['구분'] = '이벤트'
+	# df = pd.concat([df1, df2]).reset_index(drop=True)
 	for new_col in list_new_cols:
 		df[new_col] = ''
 	df_len = len(df)
@@ -148,6 +150,7 @@ def proc_order_data(queue:Queue, df:pd.DataFrame, html_cache, event_keyword, sco
 			df.loc()[index, '상품 메모'] = 'O'
 
 		admin_memo_check = False
+		event_memo_check = False
 		if len(admin_memo) > 0:
 			admin_memo_check = True
 			df.loc()[index, '관리자 메모'] = 'O'
@@ -158,8 +161,9 @@ def proc_order_data(queue:Queue, df:pd.DataFrame, html_cache, event_keyword, sco
 
 		if len(event_keyword.strip()) > 0:
 			if event_keyword in admin_memo:
-				admin_memo_check = False
+				event_memo_check = True
 				df.loc()[index, event_keyword] = 'O'
+				print(admin_memo)
 
 		if 'ALLOW_RPA' in admin_memo:
 			allow_rpa = True
@@ -167,9 +171,11 @@ def proc_order_data(queue:Queue, df:pd.DataFrame, html_cache, event_keyword, sco
 
 		if allow_rpa is True:
 			df.loc()[index, '메모유무'] = ''
-		else:
-			if admin_memo_check is True or prdt_memo_check is True:
-				df.loc()[index, '메모유무'] = 'Y'
+		elif event_memo_check is True:
+			df.loc()[index, '메모유무'] = ''
+		elif admin_memo_check is True or prdt_memo_check is True:
+			df.loc()[index, '메모유무'] = 'Y'
+
 		print(row)
 	queue.put(df)
 
@@ -234,7 +240,6 @@ def main_proc(mall, filepath, event_keyword, scope):
 
 		if allow_rpa is True:
 			df.loc()[index, '메모유무'] = ''
-
 		else:
 			if admin_memo_check is True or prdt_memo_check is True:
 				df.loc()[index, '메모유무'] = 'Y'
@@ -253,7 +258,7 @@ if __name__ == '__main__':
 
 	# test_row('1679389981391', 2, 'LAST')
 	try:
-		result = multi_main_proc(sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4])
+		result = multi_main_proc(sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[5])
 		print(result)
 	except Exception as e:
 		print(e)
