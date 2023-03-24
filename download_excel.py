@@ -11,6 +11,7 @@ import pandas as pd
 from bs4 import BeautifulSoup
 from multiprocessing import Queue, Process
 from multiprocessing import cpu_count
+import traceback
 
 
 def godomall_url(url):
@@ -153,6 +154,7 @@ def main_proc(mall, filepath, event_keyword, scope):
 	sheetname = filename.split('.')[0]
 
 	df.to_excel(filepath, sheet_name=sheetname, index=False)
+	
 	return '<00>'
 
 
@@ -164,4 +166,5 @@ if __name__ == '__main__':
 		print(result)
 	except Exception as e:
 		print(e)
+		print(traceback.format_exc())
 		print('<02>')
