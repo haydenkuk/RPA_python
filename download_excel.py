@@ -146,7 +146,7 @@ def main_proc(mall, filepath, event_keyword, scope):
 		else:
 			if admin_memo_check is True or prdt_memo_check is True:
 				df.loc()[index, '메모유무'] = 'Y'
-		# print(row)
+		print(row)
 
 	# Save Order DataFrame to Excel
 	filename = os.path.basename(filepath)
