@@ -9,6 +9,8 @@ import time
 import requests
 import pandas as pd
 from bs4 import BeautifulSoup
+from multiprocessing import Queue, Process
+from multiprocessing import cpu_count
 
 
 def godomall_url(url):
@@ -76,6 +78,9 @@ def test_row(order_num, product_no, scope):
 	print(f'admin_memo:{admin_memo}')
 	print(f'allow_rpa:{allow_rpa}')
 
+# def multi_main_proc(mall, filpath, event_keyword, scope):
+
+
 
 def main_proc(mall, filepath, event_keyword, scope):
 
@@ -96,7 +101,6 @@ def main_proc(mall, filepath, event_keyword, scope):
 	for index, row in df.iterrows():
 		order_id = row['주문번호']
 		product_no = row['주문번호 Sub']
-
 		response = None
 		if order_id in html_cache.keys():
 			response = html_cache[order_id]
@@ -135,7 +139,6 @@ def main_proc(mall, filepath, event_keyword, scope):
 			allow_rpa = True
 			df.loc()[index, 'ALLOW_RPA'] = 'O'
 			print(admin_memo)
-			break
 
 		if allow_rpa is True:
 			df.loc()[index, '메모유무'] = ''
@@ -143,7 +146,7 @@ def main_proc(mall, filepath, event_keyword, scope):
 		else:
 			if admin_memo_check is True or prdt_memo_check is True:
 				df.loc()[index, '메모유무'] = 'Y'
-		print(row)
+		# print(row)
 
 	# Save Order DataFrame to Excel
 	filename = os.path.basename(filepath)
@@ -156,7 +159,6 @@ def main_proc(mall, filepath, event_keyword, scope):
 if __name__ == '__main__':
 
 	# test_row('1679389981391', 2, 'LAST')
-	
 	try:
 		result = main_proc(sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4])
 		print(result)
