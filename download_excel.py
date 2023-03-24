@@ -15,7 +15,6 @@ import traceback
 
 
 def godomall_url(url):
-
 	session = requests.Session()
 
 	file_exists = os.path.exists('godomall_credentials.json')
@@ -114,6 +113,7 @@ def multi_main_proc(mall, filepath, event_keyword, scope):
 	for r in res:
 		print(r)
 		output_df = pd.concat([output_df, r], ignore_index=True)
+	output_df.sort_values(by=['주문번호'])
 
 	filename = os.path.basename(filepath)
 	sheetname = filename.split('.')[0]
