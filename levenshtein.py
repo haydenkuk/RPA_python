@@ -5,14 +5,12 @@ import re
 def compare(input1:str, input2:str):
     input1 = sanitize_text(input1)
     input2 = sanitize_text(input2)
-    highest_average_ratio = 0
     token_ratio = fuzz.token_set_ratio(input1, input2)
     normal_ratio = fuzz.ratio(input1, input2)
     ratio = (token_ratio + normal_ratio)/2
     print(f'{token_ratio}/{normal_ratio}/{ratio}/{input1}/{input2}')
-    highest_average_ratio = ratio
 
-    return highest_average_ratio
+    return ratio
 
 
 def sanitize_text(text):
