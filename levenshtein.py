@@ -6,7 +6,6 @@ def compare(input1:str, input2:str):
     input1 = sanitize_text(input1)
     input2 = sanitize_text(input2)
     highest_average_ratio = 0
-    idx_option = 0
     token_ratio = fuzz.token_set_ratio(input1, input2)
     normal_ratio = fuzz.ratio(input1, input2)
     ratio = (token_ratio + normal_ratio)/2
