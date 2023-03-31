@@ -114,7 +114,6 @@ def multi_main_proc(mall, filepath, order_type, event_keyword, scope):
 		p.join()
 	for r in res:
 		output_df = pd.concat([output_df, r], ignore_index=True)
-	output_df.sort_values(by=['주문번호'])
 
 	filename = os.path.basename(filepath)
 	sheetname = filename.split('.')[0]
