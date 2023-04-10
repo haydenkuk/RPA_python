@@ -1,8 +1,52 @@
 import pandas as pd
 import multiprocessing as mp
 import glob
+import requests
+from bs4 import BeautifulSoup
+import re
+import time
+import traceback
+import random
 
 FILTER_PHRASE = '품명에 제외 키워드 포함됨'
+
+def assign_cat():
+    user_agent = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/110.0.0.0 Safari/537.36'
+    headers = {'User-Agent': user_agent,
+               'Access-Control-Allow-Origin': '*',
+               'Access-Control-Allow-Methods': 'GET,POST,PUT,PATCH,DELETE,OPTIONS',
+               'Access-Control-Allow-Headers': 'X-CSRF-Token, Content-Type'}
+    df = pd.read_excel('unique_outputs.xlsx')
+    row = df.loc[0]
+    url = str(row['주문상품 URL'])
+    item_name = str(row['품명'])
+    req = requests.get(url, headers=headers)
+    soup = BeautifulSoup(req.content, 'lxml')
+    helmet = soup.find('script', {'data-react-helmet': 'true'})
+    # print(helmet)
+    regex = re.compile('"category":"(.*)","o')
+    cat = re.findall(regex, str(helmet))
+    
+    for index, row in df.iterrows():
+        url = str(row['주문상품 URL']).strip()
+        item_name = str(row['품명']).strip()
+        try:
+            req = requests.get(url, headers=headers)
+            soup = BeautifulSoup(req.content, 'lxml')
+            helmet = soup.find('script', {'data-react-helmet': 'true'})
+            cat = re.findall(regex, str(helmet))
+            split_cat = cat[0].split('>')
+            print(cat)
+            for i in range(len(split_cat)):
+                cat_str = f'cat{i}'
+                df.loc[index, [cat_str]] = split_cat[i]
+        except:
+            print(traceback.format_exc())
+        
+        print(df.loc[index])
+        time.sleep(random.randint(1,3))
+    df.to_excel('cat_assigned.xlsx')
+
 
 def run():
     path = 'C:\\Projects\\RPA_python\\rpa_dta'
@@ -87,4 +131,5 @@ def filter_orders(q:mp.Queue, chunk:pd.DataFrame) -> pd.DataFrame:
 
 
 if __name__=="__main__":
-    extract_exceptions()
+    # extract_exceptions()
+    assign_cat()
