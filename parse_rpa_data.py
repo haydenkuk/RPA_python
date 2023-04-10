@@ -1,0 +1,90 @@
+import pandas as pd
+import multiprocessing as mp
+import glob
+
+FILTER_PHRASE = '품명에 제외 키워드 포함됨'
+
+def run():
+    path = 'C:\\Projects\\RPA_python\\rpa_dta'
+    full_path = path + '\\*.xlsx'
+    file_names = glob.glob(full_path)
+    cpu_count = mp.cpu_count()
+    step_size = round(len(file_names)/cpu_count)
+    file_chunks = []
+    procs = []
+    res = []
+    q = mp.Queue()
+    full_file = pd.DataFrame()
+    for i in range(0, len(file_names), step_size):
+        chunk = file_names[i:i+step_size]
+        file_chunks.append(chunk)
+    for chunk in file_chunks:
+        p = mp.Process(target=get_xlsx, args=(q, chunk))
+        procs.append(p)
+    for p in procs:
+        p.start()
+    for p in procs:
+        r = q.get()
+        res.append(r)
+    for p in procs:
+        p.join()
+    for r in res:
+        if len(full_file) == 0:
+            full_file = pd.DataFrame(columns=list(r.columns))
+        full_file = pd.concat([full_file, r], ignore_index=True)
+    full_file.to_excel('output_all.xlsx', index=False)
+    
+def get_xlsx(q:mp.Queue, name_chunk:list) -> pd.DataFrame:
+    sub_df = pd.DataFrame()
+    for name in name_chunk:
+        df_xlsx = pd.read_excel(name, sheet_name='Naver', header=0)
+        if len(sub_df) == 0:
+            sub_df = pd.DataFrame(columns=list(df_xlsx.columns))
+        sub_df = pd.concat([sub_df, df_xlsx], ignore_index=True)
+    q.put(sub_df)
+    print(sub_df)
+
+def extract_exceptions():
+    path = 'output_all.xlsx'
+    df_all = pd.read_excel(path)
+    cpu_count = mp.cpu_count()
+    step_size = round(len(df_all) / cpu_count)
+    dta_chunks = []
+    procs = []
+    res = []
+    filtered_df = pd.DataFrame()
+    q = mp.Queue()
+    for i in range(0, len(df_all), step_size):
+        chunk = df_all[i:i+step_size]
+        dta_chunks.append(chunk)
+    for chunk in dta_chunks:
+        p = mp.Process(target=filter_orders, args=(q, chunk))
+        procs.append(p)
+    for p in procs:
+        p.start()
+    for p in procs:
+        r = q.get()
+        res.append(r)
+    for p in procs:
+        p.join()
+    for r in res:
+        if len(filtered_df) == 0:
+            filtered_df = pd.DataFrame(columns=list(r.columns))
+        filtered_df = pd.concat([filtered_df, r], ignore_index=True)
+    filtered_df.to_excel('filtered_output.xlsx', index=False)
+
+def filter_orders(q:mp.Queue, chunk:pd.DataFrame) -> pd.DataFrame:
+    sub_df = pd.DataFrame(columns=list(chunk.columns))
+    for index, row in chunk.iterrows():
+        fail = str(row['실패사유'])
+        if FILTER_PHRASE in fail:
+            sub_df.loc[len(sub_df.index)] = row
+            print(row)
+    
+    q.put(sub_df)
+    print(sub_df)
+    
+
+
+if __name__=="__main__":
+    extract_exceptions()
