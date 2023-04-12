@@ -10,6 +10,54 @@ import random
 
 FILTER_PHRASE = '품명에 제외 키워드 포함됨'
 
+def check_if_process():
+    path = 'C:\\Projects\\RPA_python\\cat_assigned.xlsx'
+    filter_path = 'C:\\Projects\\RPA_python\\NaverCategoryAll.xlsx'
+    df = pd.read_excel(path, header=0)
+    df_cat_filter = pd.read_excel(filter_path, header=0, sheet_name='category')
+    df_keyword_filter = pd.read_excel(filter_path, header=0, sheet_name='keywords')
+    df = df.dropna(subset=['cat0'])
+    df = df.fillna('')
+    missing_filters = pd.DataFrame(columns=list(df.columns))
+    for index, row in df.iterrows():
+        item_name = str(row['품명'])
+        filter_by_cat = df_cat_filter
+        passer = 0
+        for i in range(0, 4):
+            cat_str = f'cat{i}'
+            row_cat = str(row[cat_str]).strip()
+            if len(row_cat) > 0:
+                filter_by_cat = filter_by_cat[filter_by_cat[cat_str].str.strip() == row_cat]
+        print(f'row:{row}')
+        print(f'filter:{filter_by_cat}')
+        if len(filter_by_cat) > 0:
+            passer = int(filter_by_cat.iloc[0]['pass'])
+        else:
+            missing_filters.loc[len(missing_filters.index)] = row
+        kw = ''
+        if passer == 1:
+            keywords = filter_by_cat.iloc[0]['keyword']
+            if keywords != None:
+                keywords = str(keywords).split(',')
+                for keyword in keywords:
+                    if keyword in item_name:
+                        kw = keyword
+                        passer = 0
+                        break
+        for idx, r in df_keyword_filter.iterrows():
+            kwrd = str(r['keyword'])
+            if kwrd in item_name:
+                kw = kwrd
+                passer = 0
+                break
+        df.loc[index, ['pass', 'keyword']] = [passer, kw]
+    df.to_excel('eval.xlsx', index=False)
+    missing_filters = missing_filters.loc[:, ['cat0', 'cat1', 'cat2', 'cat3']]
+    missing_filters = missing_filters.drop_duplicates()
+    missing_filters.to_excel('missing.xlsx', index=False)
+
+    
+
 def assign_cat():
     user_agent = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/110.0.0.0 Safari/537.36'
     headers = {'User-Agent': user_agent,
@@ -45,7 +93,7 @@ def assign_cat():
         
         print(df.loc[index])
         time.sleep(random.randint(1,3))
-    df.to_excel('cat_assigned.xlsx')
+    df.to_excel('cat_assigned.xlsx', index=False)
 
 
 def run():
@@ -132,4 +180,5 @@ def filter_orders(q:mp.Queue, chunk:pd.DataFrame) -> pd.DataFrame:
 
 if __name__=="__main__":
     # extract_exceptions()
-    assign_cat()
+    # assign_cat()
+    check_if_process()
