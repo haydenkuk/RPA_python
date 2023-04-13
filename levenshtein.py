@@ -9,7 +9,7 @@ def compare(input1:str, input2:str):
     token_ratio = fuzz.token_set_ratio(input1, input2)
     normal_ratio = fuzz.ratio(input1, input2)
     ratio = (token_ratio + normal_ratio)/2
-    print(f'{token_ratio}/{normal_ratio}/{ratio}/{input1}/{input2}')
+    # print(f'{token_ratio}/{normal_ratio}/{ratio}/{input1}/{input2}')
 
     return ratio
 
