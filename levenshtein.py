@@ -1,3 +1,4 @@
+# -*- coding: UTF-8 -*-
 from fuzzywuzzy import fuzz
 import sys
 import re
@@ -21,4 +22,4 @@ def sanitize_text(text):
     return text
 
 if __name__ == "__main__":
-    print("<", compare(sys.argv[1], sys.argv[2]), ">")
+    print(compare(sys.argv[1], sys.argv[2]))
