@@ -131,8 +131,6 @@ class Browser:
                'Access-Control-Allow-Origin': '*',
                'Access-Control-Allow-Methods': 'GET,POST,PUT,PATCH,DELETE,OPTIONS',
                'Access-Control-Allow-Headers': 'X-CSRF-Token, Content-Type'}
-    
-    # print(headers)
 
     soup = None
     for i in range(3):
