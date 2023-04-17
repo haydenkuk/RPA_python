@@ -90,4 +90,4 @@ def get_filters(download_path, credential_path):
 
 if __name__ == "__main__":
     path = ''
-    get_filters(sys.argv[1], sys.argv[2])
+    get_filters(sys.argv[2], sys.argv[3])
