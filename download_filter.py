@@ -12,7 +12,7 @@ import openpyxl
 import traceback
 import sys
 
-def get_filters(download_path, credential_path):
+def get_filters(download_path, credential_path, json_path):
     # If modifying these scopes, delete the file token.json.
     SCOPES = ['https://www.googleapis.com/auth/spreadsheets.readonly']
 
@@ -30,7 +30,7 @@ def get_filters(download_path, credential_path):
     # The file token.json stores the user's access and refresh tokens, and is
     # created automatically when the authorization flow completes for the first
     # time.
-    if os.path.exists('token.json'):
+    if os.path.exists(json_path):
         creds = Credentials.from_authorized_user_file('token.json', SCOPES)
     # If there are no (valid) credentials available, let the user log in.
     if not creds or not creds.valid:
@@ -41,7 +41,7 @@ def get_filters(download_path, credential_path):
                 credential_path, SCOPES)
             creds = flow.run_local_server(port=0)
         # Save the credentials for the next run
-        with open('token.json', 'w') as token:
+        with open(json_path, 'w') as token:
             token.write(creds.to_json())
     output = {}
     for r in ranges:
@@ -90,4 +90,4 @@ def get_filters(download_path, credential_path):
 
 if __name__ == "__main__":
     path = ''
-    get_filters(sys.argv[1], sys.argv[2])
+    get_filters(sys.argv[1], sys.argv[2], sys.argv[3])
