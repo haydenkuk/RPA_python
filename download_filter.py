@@ -20,7 +20,7 @@ def get_filters(download_path, credential_path):
     SPREADSHEET_ID = '13Y7HDxzQlf63BzFQ2xvDVIabu6g0Dm5rq8UWobxVmlM'
     ranges = [
         'category!A:F',
-        'vendor!A:C',
+        'vendors!A:C',
         'keywords!A:A'
     ]
     """Shows basic usage of the Sheets API.
