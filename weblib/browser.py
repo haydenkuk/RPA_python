@@ -127,7 +127,7 @@ class Browser:
 
   def get(self, url):
 
-    headers = {'User-Agent': self.user_agent,
+    self.headers = {'User-Agent': self.user_agent,
                'Access-Control-Allow-Origin': '*',
                'Access-Control-Allow-Methods': 'GET,POST,PUT,PATCH,DELETE,OPTIONS',
                'Access-Control-Allow-Headers': 'X-CSRF-Token, Content-Type'}
@@ -136,7 +136,7 @@ class Browser:
     for i in range(3):
       try:
 
-        response = self.session.get(url, headers=headers)
+        response = self.session.get(url, headers=self.headers)
         
         if self.login_url in response.url:
           self.login()
@@ -148,5 +148,12 @@ class Browser:
           raise ChromeError(f'Unable to get webpage: "{url}".')
       except:
         pass
+    
+    return soup
+  
+  def sel_get(self, url):
+    self.driver.get(url)
+    page_source = self.driver.page_source
+    soup = BeautifulSoup(page_source, 'lxml')
     
     return soup
