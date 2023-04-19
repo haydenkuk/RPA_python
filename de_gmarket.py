@@ -62,5 +62,5 @@ if __name__ == "__main__":
     url = 'https://myg.gmarket.co.kr/Contract/ContractDetail?cartNo=5135122980'
     id ='bringko1'
     pw = 'fE!P!5DrQT#'
-    run_de(url, id, pw)
-    # run_de(sys.argv[1], sys.argv[2], sys.argv[3])
+    # run_de(url, id, pw)
+    run_de(sys.argv[1], sys.argv[2], sys.argv[3])
