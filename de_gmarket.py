@@ -1,5 +1,6 @@
 from weblib.browser import Browser
 import sys
+from selenium.webdriver.common.by import By
 
 def run_de(url, id, pw):
     login_url = 'https://signinssl.gmarket.co.kr/login/login?url=https://www.gmarket.co.kr/'
@@ -12,25 +13,54 @@ def run_de(url, id, pw):
                                 {'type': 'submit', 'selector': 'id', 'selVal': 'btn_memberLogin', 'method': 'click'}
                             ]
     )
-
-    soup = browser.get(url)
-    table = soup.find('table', {'class': 'b_table_grey'})
-    tbody = table.find('tbody')
-    tr_all = tbody.find_all('tr')
-    len_tr_all = len(tr_all)-1
-    output = ''
+    browser.driver.get(url)
+    tr_all = browser.driver.find_elements(By.XPATH, '//table[@class="b_table_grey"]/tbody/tr')
+    len_tr_all = len(tr_all) - 1
+    output = []
     for i in range(0, len_tr_all):
-        sub_output = ''
         tr = tr_all[i]
-        div_info = tr.find('div', {'class': 'td_info'})
-        item_name = str(div_info.find('li', {'class': 'tit_info'}).text).strip()
-        option = str(div_info.find('li', {'class': 'option'})).strip()
-        sub_output = f'{item_name};{option}'
-        output += sub_output
-
+        td_all = tr.find_elements(By.XPATH, './td')
+        btn_receipt = td_all[0].find_element(By.XPATH, './div[@class="td_detail2"]/a')
+        line_id = str(td_all[0].find_element(By.XPATH, './div[@class="td_detail2"]').text).replace('카드전표', '').strip()
+        # url_receipt = f'https://receipt.gmarket.co.kr/Card/CardReceipt?contr_no={line_id}'
+        item_name = str(td_all[1].find_element(By.XPATH, './div[@class="td_info"]/ul/li[@class="tit_info"]').text).strip()
+        option = str(td_all[1].find_element(By.XPATH, './div[@class="td_info"]/ul/li[@class="option"]').text).strip()
+        # print(url_receipt)
+        btn_receipt.click()
+        browser.driver.switch_to.window(browser.driver.window_handles[1])
+        # print(browser.driver.page_source)
+        for i in range(3):
+            try:
+                bill_tables = browser.driver.find_elements(By.XPATH, '//table[@class="bill_typ1"]')
+                tr_all_receipt = bill_tables[0].find_elements(By.XPATH, './tbody/tr')
+                card_conf_num = str(tr_all_receipt[5].find_elements(By.XPATH, './td')[0].text).strip()
+                card_num = str(tr_all_receipt[3].find_elements(By.XPATH, './td')[0].text).strip()
+                vat = str(tr_all_receipt[11].find_element(By.XPATH, './td[@id="tdVat"]').text).strip().replace(',', '')
+                vatcode = '02'
+                if int(vat) > 0:
+                    vatcode = '01'
+                subtotal = str(tr_all_receipt[13].find_element(By.XPATH, './td').text).strip().replace(',', '')
+                browser.driver.close()
+                browser.driver.switch_to.window(browser.driver.window_handles[0])
+                break
+            except:
+                pass
+        
+        sub_output = f'{item_name};{option};{card_conf_num};{card_num};{line_id};{vat};{vatcode};{subtotal}'
+        output.append(sub_output)
     print(output)
+    stringify_output = ''
+    for o in output:
+        joined_o = o + '//'
+        stringify_output += joined_o
+    print(stringify_output)
     
+    return stringify_output
 
 
 if __name__ == "__main__":
-    run_de(sys.argv[1], sys.argv[2], sys.argv[3])
+    url = 'https://myg.gmarket.co.kr/Contract/ContractDetail?cartNo=5135122980'
+    id ='bringko1'
+    pw = 'fE!P!5DrQT#'
+    run_de(url, id, pw)
+    # run_de(sys.argv[1], sys.argv[2], sys.argv[3])
