@@ -46,14 +46,17 @@ def run_de(url, id, pw):
             except:
                 pass
         
-        sub_output = f'{item_name};{option};{card_conf_num};{card_num};{line_id};{vat};{vatcode};{subtotal}'
+        sub_output = f'{item_name};;{option};;{card_conf_num};;{card_num};;{line_id};;{vat};;{vatcode};;{subtotal}'
         output.append(sub_output)
-    print(output)
+    # print(output)
+    len_output = len(output)
     stringify_output = ''
-    for o in output:
-        joined_o = o + '//'
-        stringify_output += joined_o
-    print(stringify_output)
+    for i in range(0, len_output):
+        o = output[i]
+        if i != (len_output - 1):
+            o = o + '//'
+        stringify_output += o
+    print(f'{stringify_output}')
     
     return stringify_output
 

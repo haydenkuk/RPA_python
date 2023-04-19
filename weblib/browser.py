@@ -62,7 +62,7 @@ class Browser:
 
   def login(self):
     
-    print('options set')
+    # print('options set')
     try:
       options = Options()
       options.add_argument('--headless')
@@ -77,13 +77,13 @@ class Browser:
       options.add_argument('--disable-blink-features=AutomationControlled')
       
       service = Service(ChromeDriverManager().install())
-      print('service online')
+      # print('service online')
       
       self.driver = webdriver.Chrome(service=service, options=options)
-      print('driver online')
+      # print('driver online')
 
       # Navigate to Login URL
-      print('fetch url')
+      # print('fetch url')
       self.driver.get(self.login_url)
       by_selector = {'id': By.ID,
       'class_name': By.CLASS_NAME,
@@ -95,7 +95,7 @@ class Browser:
 
     for config in self.login_configs:
       try:
-        print(f'applying config')
+        # print(f'applying config')
         if config['type'] == 'input':
           self.driver.execute_script(f'document.{config["selector"]}.value="{config["value"]}"')
         elif config['type'] == 'submit':
