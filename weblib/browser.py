@@ -122,7 +122,7 @@ class Browser:
     # Set Cookies
     for cookie in self.driver.get_cookies():
       self.session.cookies.set(cookie['name'], cookie['value'])
-      print(f'cookie fetched:{cookie}')
+      # print(f'cookie fetched:{cookie}')
 
 
   def get(self, url):

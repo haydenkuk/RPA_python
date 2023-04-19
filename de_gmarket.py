@@ -12,19 +12,25 @@ def run_de(url, id, pw):
                                 {'type': 'submit', 'selector': 'id', 'selVal': 'btn_memberLogin', 'method': 'click'}
                             ]
     )
-
+    
     soup = browser.get(url)
     table = soup.find('table', {'class': 'b_table_grey'})
-    tbody = table.find('tbody')
-    tr_all = tbody.find_all('tr')
+    tbody = table.find('tbody', recursive=False)
+    tr_all = tbody.find_all('tr', recursive=False)
     len_tr_all = len(tr_all)-1
     output = ''
     for i in range(0, len_tr_all):
         sub_output = ''
         tr = tr_all[i]
-        div_info = tr.find('div', {'class': 'td_info'})
-        item_name = str(div_info.find('li', {'class': 'tit_info'}).text).strip()
-        option = str(div_info.find('li', {'class': 'option'})).strip()
+        td_id = tr.find_all('td', recursive=False)[0]
+        id = str(td_id.find('div', recursive=False).text).strip()
+        url_receipt = f'https://receipt.gmarket.co.kr/Card/CardReceipt?contr_no={id}'
+        td = tr.find_all('td', recursive=False)[1]
+        print(f'td:{td}')
+        li_all = td.find('div').find('ul').find_all('li')
+        print(f'li_all:{li_all}')
+        item_name = str(li_all[1].text).strip()
+        option = str(li_all[3].text).strip()
         sub_output = f'{item_name};{option}'
         output += sub_output
 
@@ -33,4 +39,8 @@ def run_de(url, id, pw):
 
 
 if __name__ == "__main__":
-    run_de(sys.argv[1], sys.argv[2], sys.argv[3])
+    url = 'https://myg.gmarket.co.kr/Contract/ContractDetail?cartNo=5135122980'
+    id ='bringko1'
+    pw = 'fE!P!5DrQT#'
+    run_de(url, id, pw)
+    # run_de(sys.argv[1], sys.argv[2], sys.argv[3])
