@@ -28,5 +28,5 @@ def sanitize_text(text):
 
     return text
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     print("<", compare(sys.argv[1], sys.argv[2]))
