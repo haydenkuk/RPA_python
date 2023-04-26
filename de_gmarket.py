@@ -48,7 +48,6 @@ def run_de(url, id, pw):
         
         sub_output = f'{item_name};;{option};;{card_conf_num};;{card_num};;{line_id};;{vat};;{vatcode};;{subtotal}'
         output.append(sub_output)
-    # print(output)
     len_output = len(output)
     stringify_output = ''
     for i in range(0, len_output):
@@ -56,7 +55,6 @@ def run_de(url, id, pw):
         if i != (len_output - 1):
             o = o + '//'
         stringify_output += o
-    print(f'{stringify_output}')
     
     return stringify_output
 
@@ -66,4 +64,4 @@ if __name__ == "__main__":
     id ='bringko1'
     pw = 'fE!P!5DrQT#'
     # run_de(url, id, pw)
-    run_de(sys.argv[1], sys.argv[2], sys.argv[3])
+    print(run_de(sys.argv[1], sys.argv[2], sys.argv[3]))
