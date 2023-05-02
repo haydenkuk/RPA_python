@@ -57,7 +57,7 @@ def run_de(url, id, pw):
                 browser.driver.switch_to.window(browser.driver.window_handles[0])
                 break
             except:
-                print(traceback.format_exc())
+                pass
         
         sub_output = f'{item_name};;{option};;{card_conf_num};;{card_num};;{line_id};;{vat};;{vatcode};;{subtotal}'
         output.append(sub_output)
