@@ -73,8 +73,8 @@ def run_de(url, id, pw):
 
 
 if __name__ == "__main__":
-    url = 'https://myg.gmarket.co.kr/Contract/ContractDetail?cartNo=5140488982'
-    id ='bringko'
-    pw = 'Z1uBJ2fkIsJ!'
-    print(run_de(url, id, pw))
-    # print(run_de(sys.argv[1], sys.argv[2], sys.argv[3]))
+    # url = 'https://myg.gmarket.co.kr/Contract/ContractDetail?cartNo=5140488982'
+    # id ='bringko'
+    # pw = 'Z1uBJ2fkIsJ!'
+    # print(run_de(url, id, pw))
+    print(run_de(sys.argv[1], sys.argv[2], sys.argv[3]))
