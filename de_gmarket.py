@@ -47,7 +47,7 @@ def run_de(url, id, pw):
                 vat = str(tr_all_receipt[11].find_element(By.XPATH, './td[@id="tdVat"]').text).strip().replace(',', '')
                 subtotal = str(tr_all_receipt[13].find_element(By.XPATH, './td').text).strip().replace(',', '')
                 vatcode = '02'
-                print(f'vat:{vat}')
+                # print(f'vat:{vat}')
                 if '간이' not in vat and '개인' not in vat:
                     if int(vat) > 0:
                         vatcode = '01'
