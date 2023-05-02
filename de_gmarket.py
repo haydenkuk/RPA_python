@@ -45,16 +45,19 @@ def run_de(url, id, pw):
                 card_conf_num = str(tr_all_receipt[5].find_elements(By.XPATH, './td')[0].text).strip()
                 card_num = str(tr_all_receipt[3].find_elements(By.XPATH, './td')[0].text).strip()
                 vat = str(tr_all_receipt[11].find_element(By.XPATH, './td[@id="tdVat"]').text).strip().replace(',', '')
+                subtotal = str(tr_all_receipt[13].find_element(By.XPATH, './td').text).strip().replace(',', '')
                 vatcode = '02'
-                if '간이' not in vat:
+                print(f'vat:{vat}')
+                if '간이' not in vat and '개인' not in vat:
                     if int(vat) > 0:
                         vatcode = '01'
-                subtotal = str(tr_all_receipt[13].find_element(By.XPATH, './td').text).strip().replace(',', '')
+                else:
+                    vat = 0
                 browser.driver.close()
                 browser.driver.switch_to.window(browser.driver.window_handles[0])
                 break
             except:
-                pass
+                print(traceback.format_exc())
         
         sub_output = f'{item_name};;{option};;{card_conf_num};;{card_num};;{line_id};;{vat};;{vatcode};;{subtotal}'
         output.append(sub_output)
@@ -70,8 +73,8 @@ def run_de(url, id, pw):
 
 
 if __name__ == "__main__":
-    url = 'https://myg.gmarket.co.kr/Contract/ContractDetail?cartNo=5135122980'
-    id ='bringko1'
-    pw = 'fE!P!5DrQT#'
-    # run_de(url, id, pw)
-    print(run_de(sys.argv[1], sys.argv[2], sys.argv[3]))
+    url = 'https://myg.gmarket.co.kr/Contract/ContractDetail?cartNo=5140488982'
+    id ='bringko'
+    pw = 'Z1uBJ2fkIsJ!'
+    print(run_de(url, id, pw))
+    # print(run_de(sys.argv[1], sys.argv[2], sys.argv[3]))
