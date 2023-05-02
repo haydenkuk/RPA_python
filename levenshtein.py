@@ -16,7 +16,7 @@ def compare(input1:str, input2:str):
 
 
 def sanitize_text(text):
-    text = re.sub(r'\s\([\+\-][0-9]+원\)', '', text)  # 괄호 및 내용 제거
+    text = re.sub(r'\s\([0-9]+원\)', '', text)  # 괄호 및 내용 제거
     text = text.lower()  # 알파벳 소문자로 변환
     text = text.strip()  # 텍스트 양옆 스페이스 제거
 
