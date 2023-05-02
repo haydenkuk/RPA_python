@@ -1,6 +1,7 @@
 from weblib.browser import Browser
 import sys
 from selenium.webdriver.common.by import By
+import traceback
 
 def run_de(url, id, pw):
     login_url = 'https://signinssl.gmarket.co.kr/login/login?url=https://www.gmarket.co.kr/'
@@ -24,11 +25,19 @@ def run_de(url, id, pw):
         line_id = str(td_all[0].find_element(By.XPATH, './div[@class="td_detail2"]').text).replace('카드전표', '').strip()
         # url_receipt = f'https://receipt.gmarket.co.kr/Card/CardReceipt?contr_no={line_id}'
         item_name = str(td_all[1].find_element(By.XPATH, './div[@class="td_info"]/ul/li[@class="tit_info"]').text).strip()
-        option = str(td_all[1].find_element(By.XPATH, './div[@class="td_info"]/ul/li[@class="option"]').text).strip()
+        try:
+            option = str(td_all[1].find_element(By.XPATH, './div[@class="td_info"]/ul/li[@class="option"]').text).strip()
+        except:
+            option = ''
         # print(url_receipt)
         btn_receipt.click()
         browser.driver.switch_to.window(browser.driver.window_handles[1])
         # print(browser.driver.page_source)
+        card_conf_num = ''
+        card_num = ''
+        vat = ''
+        vatcode =''
+        subtotal = ''
         for i in range(3):
             try:
                 bill_tables = browser.driver.find_elements(By.XPATH, '//table[@class="bill_typ1"]')
@@ -37,8 +46,9 @@ def run_de(url, id, pw):
                 card_num = str(tr_all_receipt[3].find_elements(By.XPATH, './td')[0].text).strip()
                 vat = str(tr_all_receipt[11].find_element(By.XPATH, './td[@id="tdVat"]').text).strip().replace(',', '')
                 vatcode = '02'
-                if int(vat) > 0:
-                    vatcode = '01'
+                if '간이' not in vat:
+                    if int(vat) > 0:
+                        vatcode = '01'
                 subtotal = str(tr_all_receipt[13].find_element(By.XPATH, './td').text).strip().replace(',', '')
                 browser.driver.close()
                 browser.driver.switch_to.window(browser.driver.window_handles[0])
@@ -48,7 +58,6 @@ def run_de(url, id, pw):
         
         sub_output = f'{item_name};;{option};;{card_conf_num};;{card_num};;{line_id};;{vat};;{vatcode};;{subtotal}'
         output.append(sub_output)
-    # print(output)
     len_output = len(output)
     stringify_output = ''
     for i in range(0, len_output):
@@ -56,7 +65,6 @@ def run_de(url, id, pw):
         if i != (len_output - 1):
             o = o + '//'
         stringify_output += o
-    print(f'{stringify_output}')
     
     return stringify_output
 
@@ -66,4 +74,4 @@ if __name__ == "__main__":
     id ='bringko1'
     pw = 'fE!P!5DrQT#'
     # run_de(url, id, pw)
-    run_de(sys.argv[1], sys.argv[2], sys.argv[3])
+    print(run_de(sys.argv[1], sys.argv[2], sys.argv[3]))
