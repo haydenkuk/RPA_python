@@ -7,10 +7,10 @@ def send_google_sheet(data:dict):
         requests.post(url, headers=headers, json=data)
         print('send_google_sheet, data sent:', data)
 
-def get_data(num_orders_processed):
+def get_data(num_orders_processed, site_name:str):
     data = {
         'num_orders': num_orders_processed,
-        'site': 'naver',
+        'site': site_name.lower(),
         'scope': '해외',
         'header': 'append'
     }
@@ -18,6 +18,6 @@ def get_data(num_orders_processed):
     return data
 
 if __name__=="__main__":
-    data = get_data(sys.argv[1])
+    data = get_data(sys.argv[1], sys.argv[2])
     send_google_sheet(data)
 
